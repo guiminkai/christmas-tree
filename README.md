@@ -1,29 +1,34 @@
-# Christmas Tree v17.7 · 极光圣诞树
+# Christmas Tree v18 · 3D 粒子圣诞树
 
-纯 HTML + Canvas 的极光圣诞树页面，单文件、无依赖，双击即可打开。
+纯 HTML + Canvas 单文件页面，无任何第三方依赖、不加载 CDN，双击即可打开。
 
-## 在线预览
+在线预览：https://guiminkai.github.io/christmas-tree/
+2D 极光版（v17.7）：https://guiminkai.github.io/christmas-tree/2d.html
 
-GitHub Pages: https://guiminkai.github.io/christmas-tree/
+## 这一版的做法
 
-## 本地查看
+不用 Three.js，全部在 Canvas 2D 上自建一套 3D：
 
-直接用浏览器打开 `index.html`。
+- 树叶、彩灯、雪花都是真实 3D 坐标（圆锥体 + 圆柱坐标系），每帧绕 Y 轴自转
+- `project()` 做 Y 轴旋转 → X 轴俯仰 → 透视除法，远处的粒子更小、更暗、更偏青
+- 树叶用极小方点绘制，靠 1/4 降采样 bloom 把硬边柔化成颗粒感
+- 彩灯沿螺旋线均匀分布，贴图光斑 + `lighter` 叠加，看起来像缠绕的灯带
+- 支持拖拽旋转、点击在鼠标位置迸发星光
 
 ## 自定义
 
-打开 `index.html`，找到 `const CONFIG = {` ，修改里面的名字、祝福语等配置即可。
+打开 `index.html`，找到 `const CONFIG = {`：
 
-## v17.7 相比 v17.6 做了什么
+```js
+const CONFIG = {
+  name: "……",      // 左上角署名
+  greeting: "……",  // 祝福语
+  particles: 5000, // 树叶粒子数
+  turns: 6,        // 灯带缠绕圈数
+  spin: 0.12,      // 自转速度
+};
+```
 
-- 所有光点改用预渲染的径向渐变光斑贴图（`drawImage` + 缩放），不再是硬边 `arc` 实心圆，边缘自然过渡
-- 每颗粒子改成「亮核 + 外层光晕」双层结构，雪花、星空、灯带、爆开的星光都有发光感
-- 新增 1/4 分辨率降采样 + 模糊回叠的 bloom 泛光，暖光会自然晕开
-- 渲染分辨率上限从 2 提到 3，高分屏不再发虚；粒子尺寸与数量按屏幕面积同步缩放
-- 所有动画改为按 `dt` 归一化，120Hz 屏幕上速度不再变快
-- 彩球加了球面渐变与高光，礼物加了柔光与投影，树冠分层重新调色，去掉层间荧光接缝
-- 兼容性：`ctx.filter` 不可用时自动跳过 bloom，落回无泛光版本
+## 性能
 
-## 部署说明
-
-仓库根目录的 `index.html` 就是首页，Pages 从 `main` 分支根目录发布。
+粒子数按屏幕面积自动缩放（上限 5200）。低端设备可把 `particles` 调到 2500 左右；`ctx.filter` 不可用的浏览器会自动跳过 bloom。
